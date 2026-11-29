@@ -1,0 +1,693 @@
+/* Lavanderia La Ola - hoja de estilos
+   Paleta Fresco: blancos y verdes suaves, con toques de arena y mar.
+   Tipografia Clasica: Georgia en titulos y texto. */
+
+:root {
+  --fondo: #FFFFFF;
+  --texto: #1E2B24;
+  --acento: #5FA37A;
+  --acento-oscuro: #3F7A57;
+  --acento-suave: #E6F2EA;
+  --espuma: #F2F8F4;
+  --arena: #F3E7CF;
+  --arena-suave: #FAF6EE;
+  --texto-suave: #4A5C52;
+  --borde: #D5E6DB;
+  --sol: #F6DFA0;
+  --sombra: 0 10px 30px rgba(30, 43, 36, 0.08);
+  --radio: 18px;
+  --ancho: 1100px;
+  --margen: 1.25rem;
+}
+
+/* Base */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+.pagina {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Georgia, serif;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: #1E2B24;
+  background-color: #FFFFFF;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--acento-oscuro);
+}
+
+a:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 3px;
+}
+
+/* Titulos */
+
+.cabecera__marca,
+.portada__titulo,
+.carta__titulo,
+.horario__titulo,
+.carta__grupo-titulo,
+.horario__bloque-titulo,
+.carta__producto-nombre {
+  font-family: Georgia, serif;
+  color: var(--texto);
+  line-height: 1.2;
+}
+
+/* Cabecera */
+
+.cabecera {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-bottom: 1px solid var(--borde);
+}
+
+.cabecera__contenido {
+  max-width: var(--ancho);
+  margin: 0 auto;
+  padding: 0.9rem var(--margen);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+
+.cabecera__marca {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* Ojo de buey de lavadora junto a la marca */
+.cabecera__marca::before {
+  content: "";
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  border: 3px solid var(--acento);
+  background: radial-gradient(circle at 50% 60%, var(--acento-suave) 0 48%, var(--fondo) 50%);
+}
+
+.cabecera__nav {
+  width: 100%;
+}
+
+.cabecera__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.4rem;
+}
+
+.cabecera__elemento {
+  display: block;
+}
+
+.cabecera__enlace {
+  display: inline-block;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  color: var(--texto);
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.cabecera__enlace:hover {
+  background-color: var(--acento-suave);
+  color: var(--acento-oscuro);
+}
+
+/* Contenido principal */
+
+.principal {
+  display: block;
+}
+
+/* Portada */
+
+.portada {
+  display: grid;
+  gap: 2rem;
+  padding: 2.5rem max(var(--margen), calc((100% - var(--ancho)) / 2)) 3.5rem;
+  background: linear-gradient(180deg, var(--espuma) 0%, var(--fondo) 100%);
+}
+
+.portada__contenido {
+  max-width: 40rem;
+}
+
+.portada__antetitulo {
+  margin: 0 0 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--acento-oscuro);
+}
+
+.portada__titulo {
+  margin: 0 0 1rem;
+  font-size: clamp(2.2rem, 8vw, 3.75rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.portada__eslogan {
+  margin: 0 0 1rem;
+  font-size: 1.3rem;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--acento-oscuro);
+}
+
+.portada__descripcion {
+  margin: 0 0 1.75rem;
+  max-width: 36em;
+  color: var(--texto-suave);
+}
+
+.portada__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.portada__boton {
+  flex: 1 1 9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem 1.5rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.portada__boton:hover {
+  transform: translateY(-2px);
+}
+
+.portada__boton--principal {
+  background-color: var(--acento);
+  border-color: var(--acento);
+  color: var(--texto);
+  box-shadow: 0 6px 18px rgba(95, 163, 122, 0.35);
+}
+
+.portada__boton--principal:hover {
+  background-color: var(--acento-oscuro);
+  border-color: var(--acento-oscuro);
+  color: var(--fondo);
+}
+
+.portada__boton--secundario {
+  background-color: var(--fondo);
+  border-color: var(--acento);
+  color: var(--texto);
+}
+
+.portada__boton--secundario:hover {
+  background-color: var(--acento-suave);
+}
+
+/* Ilustracion de playa hecha solo con degradados */
+.portada__imagen {
+  position: relative;
+  min-height: 260px;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: var(--sombra);
+  background:
+    radial-gradient(circle at 80% 24%, var(--sol) 0 26px, transparent 27px),
+    radial-gradient(circle at 80% 24%, rgba(246, 223, 160, 0.45) 0 44px, transparent 45px),
+    linear-gradient(180deg,
+      var(--espuma) 0%,
+      var(--acento-suave) 55%,
+      #8CC2A0 55%,
+      #8CC2A0 66%,
+      var(--acento) 66%,
+      var(--acento) 78%,
+      var(--arena) 78%,
+      var(--arena) 100%);
+}
+
+/* Espuma sobre la linea del mar */
+.portada__imagen::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(55% - 10px);
+  height: 10px;
+  background: radial-gradient(circle at 50% 100%, var(--fondo) 0 9px, transparent 10px) 0 0 / 22px 10px repeat-x;
+}
+
+/* Orilla: la arena entrando en el agua */
+.portada__imagen::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(78% - 9px);
+  height: 9px;
+  background: radial-gradient(circle at 50% 100%, var(--arena) 0 9px, transparent 10px) 0 0 / 30px 9px repeat-x;
+}
+
+.portada__imagen-texto {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: 0.45rem 1.1rem;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 14px rgba(30, 43, 36, 0.12);
+  font-style: italic;
+  font-size: 0.98rem;
+  text-align: center;
+  color: var(--texto);
+}
+
+/* Carta de servicios */
+
+.carta {
+  position: relative;
+  padding: 3.5rem max(var(--margen), calc((100% - var(--ancho)) / 2));
+  background-color: var(--espuma);
+}
+
+/* Borde ondulado superior */
+.carta::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -14px;
+  height: 14px;
+  background: radial-gradient(circle at 50% 100%, var(--espuma) 0 13px, transparent 14px) 0 0 / 28px 14px repeat-x;
+}
+
+.carta__cabecera {
+  max-width: 40rem;
+  margin: 0 0 2rem;
+}
+
+.carta__titulo {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+}
+
+.carta__titulo::after {
+  content: "";
+  display: block;
+  width: 4rem;
+  height: 5px;
+  margin-top: 0.7rem;
+  border-radius: 999px;
+  background-color: var(--acento);
+}
+
+.carta__introduccion {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.carta__grupos {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.carta__grupo {
+  padding: 1.5rem 1.25rem 0.75rem;
+  background-color: var(--fondo);
+  border: 1px solid var(--borde);
+  border-top: 5px solid var(--acento);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+.carta__grupo-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--borde);
+  font-size: 1.35rem;
+}
+
+/* Pompa de jabon */
+.carta__grupo-titulo::before {
+  content: "";
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  border: 2px solid var(--acento);
+  background: radial-gradient(circle at 30% 30%, var(--fondo) 0 30%, var(--acento-suave) 31%);
+}
+
+.carta__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.carta__producto {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px dashed var(--borde);
+}
+
+.carta__producto:last-child {
+  border-bottom: 0;
+}
+
+.carta__producto-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.carta__producto-nombre {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.carta__producto-descripcion {
+  margin: 0.2rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--texto-suave);
+}
+
+.carta__producto-precio {
+  flex: none;
+  margin: 0;
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  background-color: var(--acento-suave);
+  font-weight: 700;
+  font-size: 1rem;
+  white-space: nowrap;
+  color: var(--acento-oscuro);
+}
+
+/* Horario y ubicacion */
+
+.horario {
+  padding: 3.5rem max(var(--margen), calc((100% - var(--ancho)) / 2)) 4rem;
+  background: linear-gradient(180deg, var(--fondo) 0%, var(--arena-suave) 100%);
+}
+
+.horario__cabecera {
+  max-width: 40rem;
+  margin: 0 0 2rem;
+}
+
+.horario__titulo {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+}
+
+.horario__titulo::after {
+  content: "";
+  display: block;
+  width: 4rem;
+  height: 5px;
+  margin-top: 0.7rem;
+  border-radius: 999px;
+  background-color: var(--acento);
+}
+
+.horario__introduccion {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.horario__bloques {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.horario__bloque {
+  padding: 1.5rem 1.25rem;
+  background-color: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+.horario__bloque--horas {
+  border-top: 5px solid var(--acento);
+}
+
+.horario__bloque--ubicacion {
+  border-top: 5px solid var(--arena);
+}
+
+.horario__bloque-titulo {
+  margin: 0 0 0.75rem;
+  font-size: 1.35rem;
+}
+
+.horario__tabla {
+  margin: 0;
+}
+
+.horario__fila {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px dashed var(--borde);
+}
+
+.horario__dia {
+  font-weight: 700;
+}
+
+.horario__horas {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--acento-oscuro);
+}
+
+.horario__nota {
+  margin: 1.25rem 0 0;
+  padding: 0.85rem 1rem;
+  background-color: var(--acento-suave);
+  border-left: 4px solid var(--acento);
+  border-radius: 0 10px 10px 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.horario__direccion {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0 0 1rem;
+  font-style: normal;
+  font-size: 1.1rem;
+}
+
+.horario__direccion-linea {
+  display: block;
+}
+
+.horario__direccion-linea:first-child {
+  font-weight: 700;
+}
+
+.horario__indicaciones {
+  margin: 0 0 1.5rem;
+  color: var(--texto-suave);
+}
+
+.horario__enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.35rem;
+  border: 2px solid var(--acento);
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--texto);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.horario__enlace::after {
+  content: "\2192";
+}
+
+.horario__enlace:hover {
+  background-color: var(--acento);
+  color: var(--texto);
+}
+
+/* Pie */
+
+.pie {
+  padding: 2rem var(--margen);
+  background-color: var(--texto);
+  border-top: 5px solid var(--acento);
+  color: var(--fondo);
+  text-align: center;
+}
+
+.pie__texto {
+  margin: 0 0 0.35rem;
+  font-weight: 700;
+}
+
+.pie__legal {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #B9D3C3;
+}
+
+/* Tableta */
+
+@media (min-width: 640px) {
+  .carta__grupos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .carta__grupo:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .horario__bloques {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .portada__boton {
+    flex: 0 0 auto;
+  }
+}
+
+@media (min-width: 760px) {
+  .cabecera {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .cabecera__contenido {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+  }
+
+  .cabecera__nav {
+    width: auto;
+  }
+
+  .cabecera__lista {
+    justify-content: flex-end;
+  }
+
+  .portada,
+  .carta,
+  .horario {
+    scroll-margin-top: 4.5rem;
+  }
+
+  .carta__grupo,
+  .horario__bloque {
+    padding: 1.75rem 1.6rem;
+  }
+
+  .carta__grupo {
+    padding-bottom: 1rem;
+  }
+}
+
+/* Escritorio */
+
+@media (min-width: 960px) {
+  .portada {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: 3.5rem;
+    padding-top: 4.5rem;
+    padding-bottom: 5rem;
+  }
+
+  .portada__imagen {
+    min-height: 380px;
+  }
+
+  .carta,
+  .horario {
+    padding-top: 4.5rem;
+    padding-bottom: 5rem;
+  }
+
+  .carta__grupos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .carta__grupo:last-child {
+    grid-column: auto;
+  }
+}
+
+/* Movimiento reducido */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .cabecera__enlace,
+  .portada__boton,
+  .horario__enlace {
+    transition: none;
+  }
+
+  .portada__boton:hover {
+    transform: none;
+  }
+}

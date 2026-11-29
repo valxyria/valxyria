@@ -1,0 +1,158 @@
+{
+"proyectos": [
+{"proyecto": "web-cafeteria", "contrato": {
+  "proyecto": "web-cafeteria",
+  "version": 1,
+  "nombre": "web cafeteria",
+  "tematica": "Londres otoñal",
+  "equipo": [
+    "css",
+    "html"
+  ],
+  "agentes": {
+    "css": 1,
+    "html": 1
+  },
+  "respuestas": {
+    "css.colores": {
+      "opcion": "Cálido",
+      "valor": {
+        "fondo": "#F5EFE6",
+        "texto": "#3B2F2F",
+        "acento": "#C26A3D"
+      }
+    },
+    "css.tipografia": {
+      "opcion": "Clásica",
+      "valor": {
+        "titulos": "Georgia, serif",
+        "texto": "Georgia, serif"
+      }
+    },
+    "html.secciones": {
+      "opcion": [
+        "Portada",
+        "Carta",
+        "Horario y ubicación",
+        "Contacto"
+      ],
+      "valor": [
+        "portada",
+        "carta",
+        "horario",
+        "contacto"
+      ]
+    },
+    "html.textos": {
+      "opcion": "Textos de ejemplo",
+      "valor": "ejemplo"
+    },
+    "html.idioma": {
+      "opcion": "Español",
+      "valor": "es"
+    }
+  },
+  "aprobado": "2026-11-29T11:13:06.540Z"
+}},
+{"proyecto": "web-de-lavanderia", "contrato": {
+  "proyecto": "web-de-lavanderia",
+  "version": 1,
+  "nombre": "Web de lavandería",
+  "tematica": "Lavandería de barrio de playa",
+  "equipo": [
+    "css",
+    "html"
+  ],
+  "respuestas": {
+    "css.colores": {
+      "opcion": "Fresco",
+      "valor": {
+        "fondo": "#FFFFFF",
+        "texto": "#1E2B24",
+        "acento": "#5FA37A"
+      }
+    },
+    "css.tipografia": {
+      "opcion": "Clásica",
+      "valor": {
+        "titulos": "Georgia, serif",
+        "texto": "Georgia, serif"
+      }
+    },
+    "html.secciones": {
+      "opcion": [
+        "Portada",
+        "Carta",
+        "Horario y ubicación"
+      ],
+      "valor": [
+        "portada",
+        "carta",
+        "horario"
+      ]
+    },
+    "html.textos": {
+      "opcion": "Textos de ejemplo",
+      "valor": "ejemplo"
+    },
+    "html.idioma": {
+      "opcion": "Español",
+      "valor": "es"
+    }
+  },
+  "aprobado": "2026-11-28T23:00:05.227Z"
+}},
+{"proyecto": "web-de-todo-a-100", "contrato": {
+  "proyecto": "web-de-todo-a-100",
+  "version": 1,
+  "nombre": "web de todo a 100",
+  "tematica": "ofertas todo a 1 dolar",
+  "equipo": [
+    "css",
+    "html"
+  ],
+  "agentes": {
+    "css": 2,
+    "html": 2
+  },
+  "respuestas": {
+    "css.colores": {
+      "opcion": "Elegante",
+      "valor": {
+        "fondo": "#141414",
+        "texto": "#F2EDE4",
+        "acento": "#C9A227"
+      }
+    },
+    "css.tipografia": {
+      "opcion": "Mezcla",
+      "valor": {
+        "titulos": "Georgia, serif",
+        "texto": "system-ui, sans-serif"
+      }
+    },
+    "html.secciones": {
+      "opcion": [
+        "Portada",
+        "Horario y ubicación",
+        "Contacto"
+      ],
+      "valor": [
+        "portada",
+        "horario",
+        "contacto"
+      ]
+    },
+    "html.textos": {
+      "opcion": "Textos de ejemplo",
+      "valor": "ejemplo"
+    },
+    "html.idioma": {
+      "opcion": "Español",
+      "valor": "es"
+    }
+  },
+  "aprobado": "2026-11-29T11:18:52.714Z"
+}}
+]
+}

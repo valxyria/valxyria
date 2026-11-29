@@ -1,0 +1,48 @@
+{
+  "proyecto": "web-de-lavanderia",
+  "version": 1,
+  "nombre": "Web de lavandería",
+  "tematica": "Lavandería de barrio de playa",
+  "equipo": [
+    "css",
+    "html"
+  ],
+  "respuestas": {
+    "css.colores": {
+      "opcion": "Fresco",
+      "valor": {
+        "fondo": "#FFFFFF",
+        "texto": "#1E2B24",
+        "acento": "#5FA37A"
+      }
+    },
+    "css.tipografia": {
+      "opcion": "Clásica",
+      "valor": {
+        "titulos": "Georgia, serif",
+        "texto": "Georgia, serif"
+      }
+    },
+    "html.secciones": {
+      "opcion": [
+        "Portada",
+        "Carta",
+        "Horario y ubicación"
+      ],
+      "valor": [
+        "portada",
+        "carta",
+        "horario"
+      ]
+    },
+    "html.textos": {
+      "opcion": "Textos de ejemplo",
+      "valor": "ejemplo"
+    },
+    "html.idioma": {
+      "opcion": "Español",
+      "valor": "es"
+    }
+  },
+  "aprobado": "2026-11-28T23:00:05.227Z"
+}

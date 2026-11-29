@@ -1,0 +1,52 @@
+{
+  "proyecto": "web-de-todo-a-100",
+  "version": 1,
+  "nombre": "web de todo a 100",
+  "tematica": "ofertas todo a 1 dolar",
+  "equipo": [
+    "css",
+    "html"
+  ],
+  "agentes": {
+    "css": 2,
+    "html": 2
+  },
+  "respuestas": {
+    "css.colores": {
+      "opcion": "Elegante",
+      "valor": {
+        "fondo": "#141414",
+        "texto": "#F2EDE4",
+        "acento": "#C9A227"
+      }
+    },
+    "css.tipografia": {
+      "opcion": "Mezcla",
+      "valor": {
+        "titulos": "Georgia, serif",
+        "texto": "system-ui, sans-serif"
+      }
+    },
+    "html.secciones": {
+      "opcion": [
+        "Portada",
+        "Horario y ubicación",
+        "Contacto"
+      ],
+      "valor": [
+        "portada",
+        "horario",
+        "contacto"
+      ]
+    },
+    "html.textos": {
+      "opcion": "Textos de ejemplo",
+      "valor": "ejemplo"
+    },
+    "html.idioma": {
+      "opcion": "Español",
+      "valor": "es"
+    }
+  },
+  "aprobado": "2026-11-29T11:18:52.714Z"
+}

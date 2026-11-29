@@ -1,0 +1,13 @@
+fecha,hora,agente,intento,resultado,detalle
+2026-11-29,12:13:10,-,-,CONTRATO,"v1 aprobado"
+2026-11-29,12:13:16,html,1,ENCARGO,"Encargo entregado"
+2026-11-29,12:13:59,html,1,OK,"OK"
+2026-11-29,12:14:00,css,1,ENCARGO,"Encargo entregado"
+2026-11-29,12:14:46,css,1,OK,"OK"
+2026-11-29,12:14:46,-,-,LISTO,"Todos los agentes han terminado y pasan su verificador"
+2026-11-29,12:57:41,-,-,CONTRATO,"v2 aprobado; cambia: html.secciones; se rehace desde html"
+2026-11-29,12:57:46,html,1,ENCARGO,"Encargo entregado"
+2026-11-29,12:58:30,html,1,OK,"; OK"
+2026-11-29,12:58:32,css,1,ENCARGO,"Encargo entregado"
+2026-11-29,12:59:10,css,1,OK,"; OK"
+2026-11-29,12:59:13,-,-,LISTO,"Todos los agentes han terminado y pasan su verificador"

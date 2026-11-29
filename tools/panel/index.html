@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de tokens · valxyria</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --pagina: #f9f9f9; --superficie: #ffffff; --tinta: #191919; --tinta-2: #666666;
+    --rejilla: #e7e7e7; --eje: #c2c2c2; --borde: rgba(11, 11, 11, .10);
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac;
+    --sobre-s4: #0b0b0b;
+  }
+  @media (prefers-color-scheme: dark) {
+    .viz-root {
+      color-scheme: dark;
+      --pagina: #0b0b0b; --superficie: #191919; --tinta: #efefef; --tinta-2: #9c9c9c;
+      --rejilla: #303030; --eje: #474747; --borde: rgba(255, 255, 255, .10);
+      --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b;
+      --sobre-s4: #ffffff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--pagina); color: var(--tinta); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.4; }
+  main { max-width: 64rem; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.25rem; margin: 4px 0 0; }
+  h2 { font-size: 1rem; margin: 0 0 2px; }
+  .sub { color: var(--tinta-2); font-size: .85rem; margin: 0 0 12px; }
+  .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+  select { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--borde); background: var(--superficie); color: var(--tinta); }
+  .tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; margin: 12px 0; }
+  .hero .valor { font-size: 3rem; font-weight: 600; line-height: 1.1; margin: 4px 0; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 12px; }
+  .kpis .tarjeta { margin: 0; }
+  .etiqueta { color: var(--tinta-2); font-size: .85rem; }
+  .kpi { font-size: 1.6rem; font-weight: 600; margin-top: 2px; }
+  .rejilla2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 12px; }
+  .rejilla2 .tarjeta { margin: 0; }
+  .leyenda { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; padding: 0; margin: 0 0 10px; font-size: .85rem; color: var(--tinta-2); }
+  .leyenda li { display: flex; align-items: center; gap: 6px; }
+  .muestra { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+  .grafico { width: 100%; overflow: hidden; }
+  .grafico svg { display: block; }
+  .rejilla { stroke: var(--rejilla); stroke-width: 1; }
+  .eje { stroke: var(--eje); stroke-width: 1; }
+  .tick { fill: var(--tinta-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .hit { cursor: pointer; outline: none; }
+  g.activo .marca { opacity: .75; }
+  .segmentada { display: flex; gap: 2px; height: 28px; }
+  .bloque { border-radius: 4px; min-width: 2px; display: flex; align-items: center; padding: 0 6px; overflow: hidden; color: #ffffff; font-size: .8rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .bloque.claro { color: var(--sobre-s4); }
+  .bloque:hover, .bloque:focus { opacity: .8; outline: none; }
+  .ranking .fila { display: grid; grid-template-columns: minmax(6rem, 38%) 1fr; align-items: center; gap: 8px; padding: 5px 0; font-size: .9rem; cursor: pointer; }
+  .ranking .fila:hover .barra, .ranking .fila:focus .barra { opacity: .75; }
+  .ranking .fila:focus { outline: none; }
+  .ranking .nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pista { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .barra { height: 12px; border-radius: 0 4px 4px 0; background: var(--s1); min-width: 2px; }
+  .ranking .valor { color: var(--tinta-2); font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  th { text-align: left; color: var(--tinta-2); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--eje); white-space: nowrap; }
+  td { padding: 8px; border-bottom: 1px solid var(--rejilla); vertical-align: top; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.peticion { cursor: pointer; }
+  tr.peticion:hover td { background: var(--pagina); }
+  .texto-peticion { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .detalle td { background: var(--pagina); }
+  .detalle .bloque-texto { white-space: pre-wrap; margin: 4px 0 12px; max-height: 16rem; overflow: auto; }
+  .detalle table { font-size: .8rem; }
+  .tabla-scroll { overflow-x: auto; }
+  .vacio { color: var(--tinta-2); text-align: center; padding: 32px 0; }
+  #tooltip {
+    position: fixed; z-index: 10; pointer-events: none; max-width: 18rem; display: none;
+    background: var(--superficie); color: var(--tinta); border: 1px solid var(--borde); border-radius: 8px;
+    padding: 8px 10px; font-size: .8rem; box-shadow: 0 4px 16px rgba(0, 0, 0, .15);
+  }
+  #tooltip .titulo { color: var(--tinta-2); margin-bottom: 4px; }
+  #tooltip .nota { color: var(--tinta-2); margin-bottom: 6px; }
+  #tooltip .fila { display: flex; align-items: center; gap: 6px; }
+  #tooltip .clave { width: 12px; height: 2px; flex: none; }
+  #tooltip strong { font-variant-numeric: tabular-nums; }
+  #tooltip .serie { color: var(--tinta-2); }
+  .actualizando .grafico, .actualizando .ranking, .actualizando .segmentada { opacity: .6; }
+</style>
+</head>
+<body class="viz-root">
+<main id="app">
+  <h1>Panel de tokens</h1>
+  <p class="sub" id="estado">Cargando el registro…</p>
+
+  <div class="filtros">
+    <select id="rango" aria-label="Periodo">
+      <option value="hoy">Hoy</option>
+      <option value="7">Últimos 7 días</option>
+      <option value="30">Últimos 30 días</option>
+      <option value="todo" selected>Todo</option>
+    </select>
+    <select id="sesion" aria-label="Sesión"><option value="">Todas las sesiones</option></select>
+  </div>
+
+  <div id="contenido"></div>
+</main>
+<div id="tooltip" role="tooltip"></div>
+
+<script>
+'use strict';
+
+const CSV_URL = 'tokens.csv';
+const REFRESCO_MS = 20000;
+const MAX_COLUMNAS = 40;
+const MAX_FILAS_TABLA = 200;
+const fmt = new Intl.NumberFormat('es-ES');
+const fmtC = new Intl.NumberFormat('es-ES', { notation: 'compact', maximumFractionDigits: 1 });
+const fmtP = new Intl.NumberFormat('es-ES', { style: 'percent', maximumFractionDigits: 0 });
+const NS = 'http://www.w3.org/2000/svg';
+
+// Series de tokens. El color sigue a la serie en todo el panel.
+const ENTRADA = { clave: 'entrada', nombre: 'Entrada', color: '--s1' };
+const ESCRITA = { clave: 'escritura', nombre: 'Caché escrita', color: '--s2' };
+const PENSAMIENTO = { clave: 'pensamiento', nombre: 'Salida: pensamiento', color: '--s3' };
+const RESTO = { clave: 'resto', nombre: 'Salida: texto y herramientas', color: '--s4', claro: true };
+const LEIDA = { clave: 'lectura', nombre: 'Caché leída', color: '--s5' };
+const NUEVOS = [ENTRADA, ESCRITA, PENSAMIENTO, RESTO];
+
+const estado = { datos: { peticiones: [], llamadas: [] }, firma: '', rango: 'todo', sesion: '', abiertas: new Set() };
+
+// ---------- utilidades ----------
+
+function el(tag, props = {}, ...hijos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v;
+    else if (k === 'style') Object.assign(e.style, v);
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k.includes('-')) e.setAttribute(k, v);
+    else e[k] = v;
+  }
+  for (const h of hijos.flat(Infinity)) if (h !== null && h !== undefined) e.append(h);
+  return e;
+}
+
+function svg(tag, attrs = {}) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  return e;
+}
+
+const color = c => `var(${c})`;
+const corto = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+const legible = s => s.replaceAll(' ⏎ ', '\n');
+
+function parseCSV(texto) {
+  const filas = [];
+  let fila = [], campo = '', comillas = false;
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (comillas) {
+      if (c === '"') { if (texto[i + 1] === '"') { campo += '"'; i++; } else comillas = false; }
+      else campo += c;
+    } else if (c === '"') comillas = true;
+    else if (c === ',') { fila.push(campo); campo = ''; }
+    else if (c === '\n') { fila.push(campo); filas.push(fila); fila = []; campo = ''; }
+    else if (c !== '\r') campo += c;
+  }
+  if (campo !== '' || fila.length) { fila.push(campo); filas.push(fila); }
+  return filas;
+}
+
+// ---------- datos ----------
+
+function modelar(filas) {
+  const [cab, ...resto] = filas;
+  const i = Object.fromEntries(cab.map((k, n) => [k, n]));
+  const num = (f, k) => Number(f[i[k]]) || 0;
+  const peticiones = new Map();
+  const llamadas = [];
+  for (const f of resto) {
+    if (f.length < 18) continue;
+    const base = { fecha: f[i.fecha], hora: f[i.hora], sesion: f[i.sesion], id: f[i.peticion_id] };
+    const t = {
+      entrada: num(f, 'entrada'),
+      escritura: num(f, 'cache_escritura_5m') + num(f, 'cache_escritura_1h'),
+      lectura: num(f, 'cache_lectura'),
+      salida: num(f, 'salida'),
+      pensamiento: num(f, 'salida_pensamiento'),
+    };
+    t.resto = Math.max(0, t.salida - t.pensamiento);
+    t.nuevos = t.entrada + t.escritura + t.salida;
+    const clave = base.sesion + '/' + base.id;
+    if (f[i.tipo] === 'TOTAL') {
+      const p = peticiones.get(clave);
+      if (!p) {
+        peticiones.set(clave, { ...base, ...t, clave, llamadas: num(f, 'paso'), texto: f[i.peticion] || '', respuesta: f[i.respuesta] || '', detalle: [] });
+      } else {
+        for (const k of Object.keys(t)) p[k] += t[k];
+        p.llamadas += num(f, 'paso');
+        if (f[i.respuesta]) p.respuesta = (p.respuesta ? p.respuesta + ' ⏎ ' : '') + f[i.respuesta];
+      }
+    } else {
+      const tipo = f[i.tipo];
+      llamadas.push({
+        ...base, ...t, clave, paso: num(f, 'paso'), modelo: f[i.modelo] || '', accion: f[i.accion] || '',
+        origen: tipo === 'llamada' ? 'Conversación principal' : 'Subagente ' + tipo.replace(/^subagente:/, ''),
+      });
+    }
+  }
+  for (const l of llamadas) peticiones.get(l.clave)?.detalle.push(l);
+  const lista = [...peticiones.values()].sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+  return { peticiones: lista, llamadas };
+}
+
+function diaISO(atras) {
+  const d = new Date();
+  d.setDate(d.getDate() - atras);
+  return d.toLocaleDateString('sv-SE');
+}
+
+function filtrar() {
+  const desde = { hoy: diaISO(0), 7: diaISO(6), 30: diaISO(29) }[estado.rango] || '';
+  const pet = estado.datos.peticiones.filter(p => (!desde || p.fecha >= desde) && (!estado.sesion || p.sesion === estado.sesion));
+  const claves = new Set(pet.map(p => p.clave));
+  return { pet, ll: estado.datos.llamadas.filter(l => claves.has(l.clave)) };
+}
+
+const suma = (lista, k) => lista.reduce((s, x) => s + x[k], 0);
+
+// ---------- tooltip ----------
+
+const $tip = document.getElementById('tooltip');
+
+function mostrarTip(ev, titulo, nota, filas) {
+  $tip.replaceChildren(
+    el('div', { class: 'titulo', textContent: titulo }),
+    nota ? el('div', { class: 'nota', textContent: nota }) : null,
+    filas.map(f => el('div', { class: 'fila' },
+      f.color ? el('span', { class: 'clave', style: { background: color(f.color) } }) : null,
+      el('strong', { textContent: f.valor }),
+      el('span', { class: 'serie', textContent: f.nombre }),
+    )),
+  );
+  $tip.style.display = 'block';
+  let x, y;
+  if (ev.type === 'focus') { const r = ev.target.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top; }
+  else { x = ev.clientX; y = ev.clientY; }
+  const w = $tip.offsetWidth, h = $tip.offsetHeight;
+  $tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, x + 12)) + 'px';
+  $tip.style.top = Math.max(8, (y - h - 12 < 8 ? y + 16 : y - h - 12)) + 'px';
+}
+
+function ocultarTip() { $tip.style.display = 'none'; }
+
+function conTip(nodo, contenido) {
+  const mostrar = ev => mostrarTip(ev, ...contenido());
+  nodo.addEventListener('pointermove', mostrar);
+  nodo.addEventListener('pointerleave', ocultarTip);
+  nodo.addEventListener('focus', mostrar);
+  nodo.addEventListener('blur', ocultarTip);
+}
+
+// ---------- gráficos ----------
+
+function marcasDeEje(max) {
+  if (max <= 0) return [0, 1];
+  const bruto = max / 4, mag = 10 ** Math.floor(Math.log10(bruto)), n = bruto / mag;
+  const paso = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * mag;
+  const out = [];
+  for (let v = 0; v < max + paso; v += paso) { out.push(v); if (v >= max) break; }
+  return out;
+}
+
+function caminoColumna(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+
+function leyenda(series) {
+  return el('ul', { class: 'leyenda' }, series.map(s =>
+    el('li', {}, el('span', { class: 'muestra', style: { background: color(s.color) } }), s.nombre)));
+}
+
+function tipPeticion(p, series) {
+  const filas = series.map(s => ({ color: s.color, valor: fmt.format(p[s.clave]), nombre: s.nombre }));
+  if (series.length > 1) filas.push({ valor: fmt.format(series.reduce((t, s) => t + p[s.clave], 0)), nombre: 'Total' });
+  return [`${p.fecha} ${p.hora} · ${p.llamadas} llamadas`, corto(p.texto, 90), filas];
+}
+
+// Columnas (apiladas si hay varias series), una por petición.
+function columnas(cont, pet, series) {
+  const ancho = Math.max(280, cont.clientWidth), alto = 220;
+  const m = { izq: 46, der: 8, arr: 10, aba: 26 };
+  const pw = ancho - m.izq - m.der, ph = alto - m.arr - m.aba;
+  const total = p => series.reduce((t, s) => t + p[s.clave], 0);
+  const marcas = marcasDeEje(Math.max(0, ...pet.map(total)));
+  const tope = marcas[marcas.length - 1] || 1;
+  const y = v => m.arr + ph - (v / tope) * ph;
+  const raiz = svg('svg', { viewBox: `0 0 ${ancho} ${alto}`, width: ancho, height: alto, role: 'img',
+    'aria-label': `${series.map(s => s.nombre).join(', ')} por petición` });
+
+  for (const v of marcas) {
+    raiz.append(svg('line', { x1: m.izq, x2: ancho - m.der, y1: y(v), y2: y(v), class: v === 0 ? 'eje' : 'rejilla' }));
+    const t = svg('text', { x: m.izq - 6, y: y(v) + 4, class: 'tick', 'text-anchor': 'end' });
+    t.textContent = fmtC.format(v);
+    raiz.append(t);
+  }
+
+  const banda = pw / Math.max(1, pet.length);
+  const bw = Math.max(2, Math.min(24, banda * 0.7));
+  pet.forEach((p, i) => {
+    const g = svg('g');
+    const x = m.izq + i * banda + (banda - bw) / 2;
+    const visibles = series.filter(s => p[s.clave] > 0);
+    let acum = 0;
+    visibles.forEach((s, j) => {
+      const arriba = y(acum + p[s.clave]);
+      const abajo = y(acum) - (j > 0 ? 2 : 0);   // hueco de 2px entre segmentos
+      acum += p[s.clave];
+      const h = abajo - arriba;
+      if (h <= 0) return;
+      const marca = j === visibles.length - 1
+        ? svg('path', { d: caminoColumna(x, arriba, bw, h, 4), class: 'marca' })
+        : svg('rect', { x, y: arriba, width: bw, height: h, class: 'marca' });
+      marca.setAttribute('fill', color(s.color));
+      g.append(marca);
+    });
+    const hit = svg('rect', { x: m.izq + i * banda, y: m.arr, width: banda, height: ph, fill: 'transparent', tabindex: 0, class: 'hit' });
+    conTip(hit, () => tipPeticion(p, series));
+    hit.addEventListener('pointerenter', () => g.classList.add('activo'));
+    hit.addEventListener('pointerleave', () => g.classList.remove('activo'));
+    g.append(hit);
+    raiz.append(g);
+  });
+
+  const indices = [...new Set([0, Math.floor((pet.length - 1) / 2), pet.length - 1])].filter(i => i >= 0);
+  for (const i of indices) {
+    const ancla = indices.length > 1 && i === 0 ? 'start' : i === pet.length - 1 && indices.length > 1 ? 'end' : 'middle';
+    const x = ancla === 'start' ? m.izq : ancla === 'end' ? ancho - m.der : m.izq + i * banda + banda / 2;
+    const t = svg('text', { x, y: alto - 8, class: 'tick', 'text-anchor': ancla });
+    t.textContent = `${pet[i].fecha.slice(5)} ${pet[i].hora.slice(0, 5)}`;
+    raiz.append(t);
+  }
+  cont.replaceChildren(raiz);
+}
+
+// Barra segmentada alta: un total partido en bloques.
+function segmentada(partes) {
+  const total = partes.reduce((t, p) => t + p.valor, 0) || 1;
+  const barra = el('div', { class: 'segmentada', role: 'img',
+    'aria-label': partes.map(p => `${p.serie.nombre}: ${fmt.format(p.valor)} (${fmtP.format(p.valor / total)})`).join('; ') });
+  for (const p of partes) {
+    if (p.valor <= 0) continue;
+    const bloque = el('div', { class: 'bloque' + (p.serie.claro ? ' claro' : ''), tabIndex: 0,
+      style: { flex: `${p.valor} 1 0`, background: color(p.serie.color) } },
+      el('span', { textContent: fmtP.format(p.valor / total) }));
+    conTip(bloque, () => [p.serie.nombre, null, [{ color: p.serie.color, valor: fmt.format(p.valor), nombre: fmtP.format(p.valor / total) + ' del total' }]]);
+    barra.append(bloque);
+  }
+  return barra;
+}
+
+function quitarEtiquetasQueNoCaben(raiz) {
+  for (const b of raiz.querySelectorAll('.bloque')) {
+    const s = b.firstElementChild;
+    if (s && s.offsetWidth + 12 > b.clientWidth) s.remove();
+  }
+}
+
+// Barras horizontales ordenadas, un solo tono, valor en la punta.
+function ranking(filas, formato) {
+  if (!filas.length) return el('p', { class: 'vacio', textContent: 'Sin datos' });
+  const max = Math.max(...filas.map(f => f.valor)) || 1;
+  return el('div', { class: 'ranking' }, filas.map(f => {
+    const fila = el('div', { class: 'fila', tabIndex: 0 },
+      el('span', { class: 'nombre', textContent: f.nombre, title: f.nombre }),
+      el('div', { class: 'pista' },
+        el('div', { class: 'barra', style: { width: `calc((100% - 4.5rem) * ${f.valor / max})` } }),
+        el('span', { class: 'valor', textContent: formato(f.valor) })));
+    conTip(fila, () => [f.nombre, null, f.tip]);
+    return fila;
+  }));
+}
+
+function herramientas(ll) {
+  const grupos = new Map();
+  for (const l of ll) {
+    const nombres = new Set(l.accion.split(' + ').map(a => a.split(':')[0].trim()).filter(a => a && a !== 'pensamiento' && a !== 'texto'));
+    if (!nombres.size) nombres.add('Solo pensar y escribir');
+    for (const n of nombres) {
+      const g = grupos.get(n) || { nombre: n, valor: 0, nuevos: 0, salida: 0 };
+      g.valor++; g.nuevos += l.nuevos; g.salida += l.salida;
+      grupos.set(n, g);
+    }
+  }
+  return [...grupos.values()].sort((a, b) => b.valor - a.valor).map(g => ({
+    ...g, tip: [{ valor: fmt.format(g.valor), nombre: 'llamadas' }, { valor: fmt.format(g.nuevos), nombre: 'tokens nuevos' }, { valor: fmt.format(g.salida), nombre: 'de salida' }],
+  }));
+}
+
+function origenes(ll) {
+  const grupos = new Map();
+  for (const l of ll) {
+    const g = grupos.get(l.origen) || { nombre: l.origen, valor: 0, llamadas: 0, lectura: 0 };
+    g.valor += l.nuevos; g.llamadas++; g.lectura += l.lectura;
+    grupos.set(l.origen, g);
+  }
+  return [...grupos.values()].sort((a, b) => b.valor - a.valor).map(g => ({
+    ...g, tip: [{ valor: fmt.format(g.valor), nombre: 'tokens nuevos' }, { valor: fmt.format(g.llamadas), nombre: 'llamadas' }, { valor: fmt.format(g.lectura), nombre: 'caché leída' }],
+  }));
+}
+
+// ---------- tabla ----------
+
+function tabla(pet) {
+  const filas = [...pet].reverse().slice(0, MAX_FILAS_TABLA);
+  const cuerpo = el('tbody');
+  for (const p of filas) {
+    const fila = el('tr', { class: 'peticion', tabIndex: 0 },
+      el('td', {}, el('div', { textContent: p.hora }), el('div', { class: 'etiqueta', textContent: p.fecha })),
+      el('td', {}, el('div', { class: 'texto-peticion', textContent: legible(p.texto) || '—' })),
+      el('td', { class: 'num', textContent: fmt.format(p.llamadas) }),
+      el('td', { class: 'num', textContent: fmt.format(p.nuevos) }),
+      el('td', { class: 'num', textContent: fmt.format(p.salida) }),
+      el('td', { class: 'num', textContent: fmt.format(p.lectura) }));
+    const alternar = () => { estado.abiertas.has(p.clave) ? estado.abiertas.delete(p.clave) : estado.abiertas.add(p.clave); pintar(); };
+    fila.addEventListener('click', alternar);
+    fila.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); alternar(); } });
+    cuerpo.append(fila);
+    if (estado.abiertas.has(p.clave)) cuerpo.append(detalle(p));
+  }
+  return el('div', {},
+    el('div', { class: 'tabla-scroll' }, el('table', {},
+      el('thead', {}, el('tr', {},
+        el('th', { textContent: 'Cuándo' }), el('th', { textContent: 'Petición' }),
+        el('th', { class: 'num', textContent: 'Llamadas' }), el('th', { class: 'num', textContent: 'Nuevos' }),
+        el('th', { class: 'num', textContent: 'Salida' }), el('th', { class: 'num', textContent: 'Caché leída' }))),
+      cuerpo)),
+    pet.length > MAX_FILAS_TABLA ? el('p', { class: 'sub', textContent: `Se muestran las ${MAX_FILAS_TABLA} más recientes de ${pet.length}.` }) : null);
+}
+
+function detalle(p) {
+  const llamadas = el('table', {},
+    el('thead', {}, el('tr', {},
+      el('th', { class: 'num', textContent: 'Paso' }), el('th', { textContent: 'Hora' }), el('th', { textContent: 'Origen' }),
+      el('th', { textContent: 'Qué hizo' }), el('th', { class: 'num', textContent: 'Nuevos' }),
+      el('th', { class: 'num', textContent: 'Salida' }), el('th', { class: 'num', textContent: 'Pensamiento' }),
+      el('th', { class: 'num', textContent: 'Caché leída' }))),
+    el('tbody', {}, p.detalle.map(l => el('tr', {},
+      el('td', { class: 'num', textContent: l.paso }), el('td', { textContent: l.hora }),
+      el('td', { textContent: l.origen }), el('td', { textContent: l.accion }),
+      el('td', { class: 'num', textContent: fmt.format(l.nuevos) }), el('td', { class: 'num', textContent: fmt.format(l.salida) }),
+      el('td', { class: 'num', textContent: fmt.format(l.pensamiento) }), el('td', { class: 'num', textContent: fmt.format(l.lectura) })))));
+  return el('tr', { class: 'detalle' }, el('td', { colSpan: 6 },
+    el('div', { class: 'etiqueta', textContent: 'Petición' }), el('div', { class: 'bloque-texto', textContent: legible(p.texto) || '—' }),
+    el('div', { class: 'etiqueta', textContent: 'Respuesta' }), el('div', { class: 'bloque-texto', textContent: legible(p.respuesta) || '—' }),
+    el('div', { class: 'etiqueta', textContent: `${p.detalle.length} llamadas al modelo` }),
+    el('div', { class: 'tabla-scroll' }, llamadas)));
+}
+
+// ---------- página ----------
+
+function tarjeta(titulo, subtitulo, ...contenido) {
+  return el('section', { class: 'tarjeta' }, el('h2', { textContent: titulo }), subtitulo ? el('p', { class: 'sub', textContent: subtitulo }) : null, contenido);
+}
+
+function pintar() {
+  const { pet, ll } = filtrar();
+  const $c = document.getElementById('contenido');
+  if (!pet.length) {
+    $c.replaceChildren(el('p', { class: 'vacio', textContent: 'Todavía no hay peticiones registradas en este periodo.' }));
+    return;
+  }
+  const nuevos = suma(pet, 'nuevos'), salida = suma(pet, 'salida'), pens = suma(pet, 'pensamiento'), leida = suma(pet, 'lectura');
+  const ultimas = pet.slice(-MAX_COLUMNAS);
+  const gNuevos = el('div', { class: 'grafico' });
+  const gLeida = el('div', { class: 'grafico' });
+  const barraReparto = segmentada([ENTRADA, ESCRITA, PENSAMIENTO, RESTO, LEIDA].map(s => ({ serie: s, valor: suma(pet, s.clave) })));
+  const nota = pet.length > MAX_COLUMNAS ? `Últimas ${MAX_COLUMNAS} de ${pet.length} peticiones.` : `${pet.length} peticiones.`;
+
+  $c.replaceChildren(
+    el('section', { class: 'tarjeta hero' },
+      el('div', { class: 'etiqueta', textContent: 'Tokens nuevos' }),
+      el('div', { class: 'valor', textContent: fmtC.format(nuevos) }),
+      el('div', { class: 'sub', textContent: `${fmt.format(nuevos)} tokens: entrada + caché escrita + salida. Lo que de verdad se trabaja en cada llamada.` })),
+    el('div', { class: 'kpis' },
+      el('div', { class: 'tarjeta' }, el('div', { class: 'etiqueta', textContent: 'Peticiones' }), el('div', { class: 'kpi', textContent: fmt.format(pet.length) })),
+      el('div', { class: 'tarjeta' }, el('div', { class: 'etiqueta', textContent: 'Llamadas al modelo' }), el('div', { class: 'kpi', textContent: fmt.format(ll.length) })),
+      el('div', { class: 'tarjeta' }, el('div', { class: 'etiqueta', textContent: 'Salida' }), el('div', { class: 'kpi', textContent: fmtC.format(salida) }),
+        el('div', { class: 'etiqueta', textContent: `${fmtP.format(salida ? pens / salida : 0)} pensamiento` })),
+      el('div', { class: 'tarjeta' }, el('div', { class: 'etiqueta', textContent: 'Caché leída' }), el('div', { class: 'kpi', textContent: fmtC.format(leida) }))),
+    tarjeta('Tokens nuevos por petición', nota, leyenda(NUEVOS), gNuevos),
+    tarjeta('Caché leída por petición', 'En cada llamada se relee la conversación desde la caché: muchos tokens, pero mucho más baratos.', gLeida),
+    tarjeta('Reparto del total', `${fmt.format(nuevos + leida)} tokens en total.`, barraReparto, el('div', { style: { height: '10px' } }), leyenda([ENTRADA, ESCRITA, PENSAMIENTO, RESTO, LEIDA])),
+    el('div', { class: 'rejilla2' },
+      tarjeta('Llamadas por herramienta', 'Cuántas llamadas al modelo usaron cada herramienta.', ranking(herramientas(ll), v => fmt.format(v))),
+      tarjeta('Tokens nuevos por origen', 'Conversación principal frente a subagentes.', ranking(origenes(ll), v => fmtC.format(v)))),
+    tarjeta('Peticiones', 'Toca una fila para ver la petición, la respuesta y cada llamada.', tabla(pet)),
+  );
+  columnas(gNuevos, ultimas, NUEVOS);
+  columnas(gLeida, ultimas, [LEIDA]);
+  quitarEtiquetasQueNoCaben(barraReparto);
+}
+
+function rellenarSesiones() {
+  const $s = document.getElementById('sesion');
+  const vistas = new Map();
+  for (const p of estado.datos.peticiones) if (!vistas.has(p.sesion)) vistas.set(p.sesion, p.fecha);
+  $s.replaceChildren(el('option', { value: '', textContent: 'Todas las sesiones' }),
+    [...vistas].reverse().map(([id, fecha]) => el('option', { value: id, textContent: `${fecha} · ${id.slice(0, 8)}` })));
+  $s.value = vistas.has(estado.sesion) ? estado.sesion : '';
+  estado.sesion = $s.value;
+}
+
+async function cargar() {
+  document.body.classList.add('actualizando');
+  try {
+    const r = await fetch(CSV_URL, { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status === 404 ? 'todavía no hay registro' : `HTTP ${r.status}`);
+    const texto = await r.text();
+    if (texto !== estado.firma) {
+      estado.firma = texto;
+      estado.datos = modelar(parseCSV(texto));
+      rellenarSesiones();
+      pintar();
+    }
+    document.getElementById('estado').textContent =
+      `Registro de Claude Code · actualizado a las ${new Date().toLocaleTimeString('es-ES')} · se refresca solo cada ${REFRESCO_MS / 1000} s`;
+  } catch (e) {
+    document.getElementById('estado').textContent = `No se pudo leer el registro: ${e.message}`;
+  } finally {
+    document.body.classList.remove('actualizando');
+  }
+}
+
+document.getElementById('rango').addEventListener('change', e => { estado.rango = e.target.value; pintar(); });
+document.getElementById('sesion').addEventListener('change', e => { estado.sesion = e.target.value; pintar(); });
+let espera;
+window.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(pintar, 150); });
+window.addEventListener('scroll', ocultarTip, { passive: true });
+
+cargar();
+setInterval(cargar, REFRESCO_MS);
+</script>
+</body>
+</html>

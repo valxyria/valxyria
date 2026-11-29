@@ -1,0 +1,4 @@
+fecha,hora,agente,intento,resultado,detalle
+2026-11-29,00:00:51,html,1,OK,"OK"
+2026-11-29,00:03:21,css,1,OK,"OK"
+2026-11-29,00:03:24,-,-,LISTO,"Todos los agentes han terminado y pasan su verificador"

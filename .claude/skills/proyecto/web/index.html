@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto</title>
+<style>
+  :root {
+    --fondo: #f6f4f0; --tarjeta: #fff; --texto: #1f1f1f; --suave: #6b6b6b;
+    --acento: #2f6f4f; --acento-suave: #e6efe9; --aviso: #a3392b; --borde: #dcd8d0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: var(--fondo); color: var(--texto); line-height: 1.4; }
+  main { max-width: 40rem; margin: 0 auto; padding: 16px 16px 120px; }
+  h1 { font-size: 1.3rem; margin: 8px 0 2px; }
+  h2 { font-size: 1.05rem; margin: 28px 0 8px; }
+  .paso { color: var(--suave); font-size: .85rem; }
+  .campo { display: block; font-weight: 600; margin: 20px 0 6px; }
+  input[type=text], input[type=search], textarea {
+    width: 100%; padding: 12px; font: inherit; border: 1px solid var(--borde); border-radius: 10px; background: #fff;
+  }
+  textarea { min-height: 7rem; resize: vertical; }
+  .nota { color: var(--suave); font-size: .85rem; margin-top: 6px; }
+  .error { color: var(--aviso); font-size: .9rem; margin-top: 6px; }
+  .opcion {
+    display: flex; gap: 12px; align-items: flex-start; background: var(--tarjeta);
+    border: 1px solid var(--borde); border-radius: 10px; padding: 12px; margin: 8px 0; cursor: pointer;
+  }
+  .opcion input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--acento); }
+  .opcion .titulo { font-weight: 600; }
+  .opcion .desc { color: var(--suave); font-size: .9rem; margin-top: 2px; }
+  .opcion:has(input:checked) { border-color: var(--acento); background: var(--acento-suave); }
+  .pregunta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 14px; margin: 12px 0; }
+  .pregunta .etiqueta { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+  .pregunta .texto { font-weight: 600; margin: 4px 0 8px; }
+  .pregunta .opcion { background: var(--fondo); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+  .chip { background: var(--acento-suave); border: none; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .85rem; }
+  .avisos > div { color: var(--aviso); font-size: .9rem; margin: 8px 0; }
+  .avisos button {
+    margin: 4px 6px 0 0; border: 1px solid var(--aviso); background: #fff; color: var(--aviso);
+    border-radius: 999px; padding: 4px 10px; font: inherit; font-size: .85rem;
+  }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; margin-top: 12px; }
+  td { padding: 10px; border-bottom: 1px solid var(--borde); vertical-align: top; white-space: pre-wrap; }
+  td:first-child { color: var(--suave); width: 35%; }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; background: var(--tarjeta); border-top: 1px solid var(--borde); padding: 12px 16px; }
+  footer:empty { display: none; }
+  .botones { max-width: 40rem; margin: 0 auto; display: flex; gap: 8px; }
+  .principal, .secundario { flex: 1; padding: 14px; font: inherit; font-weight: 600; border-radius: 10px; border: none; }
+  .principal { background: var(--acento); color: #fff; }
+  .principal:disabled { background: #b9c4bd; }
+  .secundario { background: var(--fondo); border: 1px solid var(--borde); color: var(--texto); }
+  .cambio { color: var(--acento); font-size: .85rem; font-weight: 600; margin: 0 0 6px; }
+  .cambio:empty { display: none; }
+</style>
+</head>
+<body>
+<main id="app"><p>Cargando…</p></main>
+<footer id="pie"></footer>
+<script>
+'use strict';
+
+const MAX_VISIBLES = 100;
+// modo: 'nuevo' (contrato v1) o 'cambio' (versión siguiente de un proyecto que ya existe).
+// base: contrato vigente del proyecto que se cambia. inicial: sus respuestas, tal como se marcan al empezar.
+const estado = {
+  catalogo: null, proyectos: [], modo: 'nuevo', base: null, inicial: {},
+  nombre: '', tematica: '', busqueda: '', equipo: [], respuestas: {},
+};
+const $app = document.getElementById('app');
+const $pie = document.getElementById('pie');
+
+// ---------- utilidades ----------
+
+function el(tag, props = {}, ...hijos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e[k] = v;
+  }
+  for (const h of hijos.flat(Infinity)) if (h !== null && h !== undefined) e.append(h);
+  return e;
+}
+
+const sinTildes = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+const normalizar = s => sinTildes(s).toLowerCase();
+const carpeta = s => normalizar(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+const agente = nombre => estado.catalogo.agentes.find(a => a.name === nombre);
+const igual = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+const texto = o => Array.isArray(o) ? o.join(', ') : (o ?? '');
+const copia = x => JSON.parse(JSON.stringify(x));
+const fila = (k, v) => el('tr', {}, el('td', { textContent: k }), el('td', { textContent: v }));
+const cambiables = () => estado.proyectos.filter(p => p.contrato);
+
+function botones(...lista) {
+  $pie.replaceChildren(...(lista.length ? [el('div', { class: 'botones' }, lista)] : []));
+}
+
+function arriba() { window.scrollTo(0, 0); }
+
+// Pinta la pantalla. Como el(), acepta listas y se salta los null.
+function pintar(...hijos) { $app.replaceChildren(...hijos.flat(Infinity).filter(h => h !== null && h !== undefined)); }
+
+// Preguntas del equipo, agrupadas por agente. Si dos agentes comparten id, se pregunta una vez.
+function preguntasDelEquipo() {
+  const vistas = new Map();
+  const grupos = [];
+  const conflictos = [];
+  for (const nombre of estado.equipo) {
+    const a = agente(nombre);
+    const propias = [];
+    for (const p of a.preguntas) {
+      const definicion = JSON.stringify(p);
+      if (vistas.has(p.id)) {
+        if (vistas.get(p.id) !== definicion) conflictos.push(`La pregunta ${p.id} está definida de forma distinta en varios agentes.`);
+        continue;
+      }
+      vistas.set(p.id, definicion);
+      propias.push(p);
+    }
+    grupos.push({ agente: a.name, preguntas: propias });
+  }
+  return { grupos, conflictos };
+}
+
+// Faltas, choques y conflictos del equipo elegido.
+function problemasDelEquipo() {
+  const elegidos = estado.equipo.map(agente);
+  const problemas = [];
+  for (const a of elegidos) {
+    for (const n of a.necesita) {
+      if (!elegidos.some(b => b !== a && b.produce.includes(n))) {
+        const productores = estado.catalogo.agentes.filter(b => b.produce.includes(n)).map(b => b.name);
+        problemas.push({
+          texto: productores.length
+            ? `${a.name} necesita ${n}. Lo producen:`
+            : `${a.name} necesita ${n}, y ningún agente lo produce.`,
+          opciones: productores,
+        });
+      }
+    }
+  }
+  const productores = {};
+  for (const a of elegidos) for (const p of a.produce) (productores[p] ||= []).push(a.name);
+  for (const [p, quienes] of Object.entries(productores)) {
+    if (quienes.length > 1) problemas.push({ texto: `${quienes.join(' y ')} producen lo mismo: ${p}.`, opciones: [] });
+  }
+  for (const c of preguntasDelEquipo().conflictos) problemas.push({ texto: c, opciones: [] });
+  return problemas;
+}
+
+// Marca las respuestas de un contrato: para cada pregunta, las opciones con el mismo valor.
+// Si la pregunta es nueva o sus opciones han cambiado, se queda sin marcar.
+function respuestasDe(c) {
+  const r = {};
+  for (const nombre of c.equipo) {
+    for (const p of agente(nombre).preguntas) {
+      const previa = c.respuestas[p.id];
+      if (!previa) continue;
+      const multiple = p.tipo === 'varias opciones';
+      const valores = multiple ? [].concat(previa.valor) : [previa.valor];
+      const indices = valores.map(v => p.opciones.findIndex(o => igual(o.valor, v)));
+      if (indices.length && indices.every(i => i >= 0) && (multiple || indices.length === 1)) {
+        r[p.id] = indices.sort((x, y) => x - y);
+      }
+    }
+  }
+  return r;
+}
+
+// Preguntas cuya respuesta cambia respecto al contrato base (se compara el valor, como proyecto.sh).
+function cambios(c) {
+  const etiquetas = new Map(preguntasDelEquipo().grupos.flatMap(g => g.preguntas).map(p => [p.id, p.etiqueta]));
+  const ids = new Set([...Object.keys(estado.base.respuestas), ...Object.keys(c.respuestas)]);
+  return [...ids]
+    .filter(id => !igual(estado.base.respuestas[id]?.valor, c.respuestas[id]?.valor))
+    .map(id => ({ etiqueta: etiquetas.get(id) || id, antes: estado.base.respuestas[id]?.opcion, ahora: c.respuestas[id]?.opcion }));
+}
+
+// ---------- paso 1: proyecto nuevo o cambio ----------
+
+function pantallaDatos() {
+  if (!cambiables().length) estado.modo = 'nuevo';
+  const modo = el('div');
+  if (cambiables().length) {
+    const opcion = (valor, titulo, desc) => el('label', { class: 'opcion' },
+      el('input', {
+        type: 'radio', name: 'modo', checked: estado.modo === valor,
+        onchange: () => { elegirModo(valor); pantallaDatos(); },
+      }),
+      el('div', {}, el('div', { class: 'titulo', textContent: titulo }), el('div', { class: 'desc', textContent: desc })),
+    );
+    modo.append(
+      opcion('nuevo', 'Proyecto nuevo', 'Empiezas de cero. Se guarda como contrato v1.'),
+      opcion('cambio', 'Cambiar un proyecto', 'Partes de su último contrato, con tus respuestas ya marcadas, y creas la versión siguiente.'),
+    );
+  }
+  if (estado.modo === 'cambio') pantallaCambio(modo);
+  else pantallaNuevo(modo);
+}
+
+function elegirModo(m) {
+  if (m === estado.modo) return;
+  Object.assign(estado, { modo: m, base: null, inicial: {}, nombre: '', tematica: '', equipo: [], respuestas: {} });
+}
+
+function pantallaNuevo(modo) {
+  const notaNombre = el('div', { class: 'nota' });
+  const info = el('div', { class: 'nota' });
+  const lista = el('div');
+  const chips = el('div', { class: 'chips' });
+  const avisos = el('div', { class: 'avisos' });
+  const aceptar = el('button', { class: 'principal', textContent: 'Aceptar', onclick: () => { pantallaTest(); arriba(); } });
+
+  function pintarLista() {
+    const q = normalizar(estado.busqueda.trim());
+    const todos = estado.catalogo.agentes;
+    const filtrados = todos.filter(a => !q || normalizar(a.name + ' ' + a.description).includes(q));
+    info.textContent = filtrados.length > MAX_VISIBLES
+      ? `Mostrando ${MAX_VISIBLES} de ${filtrados.length}. Afina la búsqueda.`
+      : `${filtrados.length} de ${todos.length} agentes`;
+    lista.replaceChildren(...filtrados.slice(0, MAX_VISIBLES).map(a => el('label', { class: 'opcion' },
+      el('input', {
+        type: 'checkbox',
+        checked: estado.equipo.includes(a.name),
+        onchange: e => {
+          estado.equipo = e.target.checked ? [...estado.equipo, a.name] : estado.equipo.filter(n => n !== a.name);
+          actualizar();
+        },
+      }),
+      el('div', {}, el('div', { class: 'titulo', textContent: `${a.name} · v${a.version}` }), el('div', { class: 'desc', textContent: a.description })),
+    )));
+  }
+
+  function actualizar() {
+    const c = carpeta(estado.nombre);
+    const existe = estado.proyectos.some(p => p.proyecto === c);
+    notaNombre.className = existe ? 'error' : 'nota';
+    notaNombre.textContent = !c ? 'Se guardará en proyectos/…/'
+      : existe ? `Ya existe un proyecto en proyectos/${c}/. Elige otro nombre, o «Cambiar un proyecto».`
+      : `Se guardará en proyectos/${c}/`;
+
+    chips.replaceChildren(...estado.equipo.map(n => el('button', {
+      class: 'chip', textContent: `${n} ✕`, title: 'Quitar',
+      onclick: () => { estado.equipo = estado.equipo.filter(x => x !== n); pintarLista(); actualizar(); },
+    })));
+
+    const problemas = estado.equipo.length ? problemasDelEquipo() : [];
+    avisos.replaceChildren(...problemas.map(p => el('div', {}, p.texto, el('div', {},
+      p.opciones.map(o => el('button', {
+        textContent: `+ ${o}`,
+        onclick: () => { if (!estado.equipo.includes(o)) estado.equipo = [...estado.equipo, o]; pintarLista(); actualizar(); },
+      })),
+    ))));
+
+    aceptar.disabled = !c || existe || !estado.tematica.trim() || !estado.equipo.length || problemas.length > 0;
+  }
+
+  pintar(
+    el('h1', { textContent: 'Nuevo proyecto' }),
+    el('div', { class: 'paso', textContent: 'Paso 1 de 3 · Datos y equipo' }),
+    modo,
+
+    el('label', { class: 'campo', textContent: 'Nombre del proyecto', htmlFor: 'nombre' }),
+    el('input', {
+      id: 'nombre', type: 'text', value: estado.nombre, placeholder: 'Por ejemplo: Web de cafetería',
+      oninput: e => { estado.nombre = e.target.value; actualizar(); },
+    }),
+    notaNombre,
+
+    el('label', { class: 'campo', textContent: 'Temática', htmlFor: 'tematica' }),
+    el('textarea', {
+      id: 'tematica', value: estado.tematica, placeholder: '¿De qué trata el proyecto? Escríbelo como quieras.',
+      oninput: e => { estado.tematica = e.target.value; actualizar(); },
+    }),
+
+    el('label', { class: 'campo', textContent: 'Agentes', htmlFor: 'buscar' }),
+    el('input', {
+      id: 'buscar', type: 'search', value: estado.busqueda, placeholder: 'Buscar por nombre o descripción',
+      oninput: e => { estado.busqueda = e.target.value; pintarLista(); },
+    }),
+    chips,
+    avisos,
+    info,
+    lista,
+  );
+  botones(aceptar);
+  pintarLista();
+  actualizar();
+}
+
+function pantallaCambio(modo) {
+  const datos = el('div');
+  const avisos = el('div', { class: 'avisos' });
+  const aceptar = el('button', { class: 'principal', textContent: 'Aceptar', onclick: () => { pantallaTest(); arriba(); } });
+
+  function elegir(c) {
+    Object.assign(estado, { base: c, nombre: c.nombre, tematica: c.tematica, equipo: [...c.equipo] });
+    estado.inicial = c.equipo.every(agente) ? respuestasDe(c) : {};
+    estado.respuestas = copia(estado.inicial);
+    actualizar();
+  }
+
+  function actualizar() {
+    const c = estado.base;
+    if (!c) { aceptar.disabled = true; return; }
+    datos.replaceChildren(
+      el('table', {},
+        fila('Carpeta', `proyectos/${c.proyecto}/`),
+        fila('Contrato vigente', `v${c.version}`),
+        fila('Temática', c.tematica),
+        fila('Equipo', c.equipo.join(', ')),
+      ),
+      el('div', { class: 'nota', textContent: 'En un cambio solo cambian las respuestas del test: el nombre, la temática y el equipo se quedan igual.' }),
+    );
+    const faltan = c.equipo.filter(n => !agente(n));
+    const problemas = faltan.length
+      ? faltan.map(n => `El agente ${n} ya no existe en el catálogo.`)
+      : problemasDelEquipo().map(p => p.texto + (p.opciones.length ? ` ${p.opciones.join(', ')}` : ''));
+    avisos.replaceChildren(...problemas.map(t => el('div', { textContent: t })));
+    aceptar.disabled = problemas.length > 0;
+  }
+
+  pintar(
+    el('h1', { textContent: 'Cambiar un proyecto' }),
+    el('div', { class: 'paso', textContent: 'Paso 1 de 3 · Elige el proyecto' }),
+    modo,
+    el('label', { class: 'campo', textContent: 'Proyecto' }),
+    cambiables().map(p => el('label', { class: 'opcion' },
+      el('input', { type: 'radio', name: 'proyecto', checked: estado.base?.proyecto === p.proyecto, onchange: () => elegir(p.contrato) }),
+      el('div', {},
+        el('div', { class: 'titulo', textContent: p.contrato.nombre }),
+        el('div', { class: 'desc', textContent: `proyectos/${p.proyecto}/ · contrato v${p.contrato.version}` }),
+      ),
+    )),
+    datos,
+    avisos,
+  );
+  botones(aceptar);
+  actualizar();
+}
+
+// ---------- paso 2: test ----------
+
+function pantallaTest() {
+  const { grupos } = preguntasDelEquipo();
+  const todas = grupos.flatMap(g => g.preguntas);
+  const cambio = estado.modo === 'cambio';
+  const notas = new Map();
+  const contador = el('div', { class: 'nota' });
+  const continuar = el('button', { class: 'principal', textContent: 'Continuar', onclick: () => { pantallaResumen(); arriba(); } });
+
+  // En un cambio, cada pregunta dice si su respuesta cambia respecto a la versión vigente.
+  function notaDe(p) {
+    if (!cambio) return '';
+    const ahora = estado.respuestas[p.id] || [];
+    const previa = estado.inicial[p.id];
+    if (!previa) return ahora.length ? 'Respuesta nueva.' : 'Pregunta nueva o modificada: respóndela.';
+    return igual(previa, ahora) ? '' : `Cambiada (antes: ${texto(estado.base.respuestas[p.id].opcion)}).`;
+  }
+
+  function actualizar() {
+    const hechas = todas.filter(p => (estado.respuestas[p.id] || []).length > 0).length;
+    contador.textContent = `Respondidas ${hechas} de ${todas.length}`;
+    continuar.disabled = hechas < todas.length;
+    for (const p of todas) notas.get(p.id).textContent = notaDe(p);
+  }
+
+  function tarjeta(p) {
+    const multiple = p.tipo === 'varias opciones';
+    const elegidas = () => estado.respuestas[p.id] || [];
+    const nota = el('div', { class: 'cambio' });
+    notas.set(p.id, nota);
+    return el('div', { class: 'pregunta' },
+      el('div', { class: 'etiqueta', textContent: p.etiqueta }),
+      el('div', { class: 'texto', textContent: p.pregunta }),
+      nota,
+      multiple ? el('div', { class: 'nota', textContent: 'Puedes marcar varias.' }) : null,
+      p.opciones.map((o, i) => el('label', { class: 'opcion' },
+        el('input', {
+          type: multiple ? 'checkbox' : 'radio',
+          name: p.id,
+          checked: elegidas().includes(i),
+          onchange: e => {
+            if (!multiple) estado.respuestas[p.id] = [i];
+            else if (e.target.checked) estado.respuestas[p.id] = [...elegidas(), i].sort((a, b) => a - b);
+            else estado.respuestas[p.id] = elegidas().filter(x => x !== i);
+            actualizar();
+          },
+        }),
+        el('div', {},
+          el('div', { class: 'titulo', textContent: o.label }),
+          o.descripcion ? el('div', { class: 'desc', textContent: o.descripcion }) : null,
+        ),
+      )),
+    );
+  }
+
+  const b = estado.base;
+  pintar(
+    el('h1', { textContent: 'Requisitos' }),
+    el('div', { class: 'paso', textContent: cambio
+      ? `Paso 2 de 3 · ${b.proyecto} · v${b.version} → v${b.version + 1}`
+      : `Paso 2 de 3 · ${carpeta(estado.nombre)}` }),
+    cambio ? el('div', { class: 'nota', textContent: `Están marcadas las respuestas de la v${b.version}. Cambia solo lo que quieras: lo demás se queda igual.` }) : null,
+    contador,
+    ...grupos.flatMap(g => [
+      el('h2', { textContent: `Agente ${g.agente} · v${agente(g.agente).version}` }),
+      ...(g.preguntas.length ? g.preguntas.map(tarjeta)
+        : [el('div', { class: 'nota', textContent: 'Sin preguntas propias (ya respondidas o no tiene).' })]),
+    ]),
+  );
+  botones(el('button', { class: 'secundario', textContent: 'Volver', onclick: () => { pantallaDatos(); arriba(); } }), continuar);
+  actualizar();
+}
+
+// ---------- paso 3: resumen y aprobación ----------
+
+function contrato() {
+  const respuestas = {};
+  for (const p of preguntasDelEquipo().grupos.flatMap(g => g.preguntas)) {
+    const ops = (estado.respuestas[p.id] || []).map(i => p.opciones[i]);
+    respuestas[p.id] = p.tipo === 'varias opciones'
+      ? { opcion: ops.map(o => o.label), valor: ops.map(o => o.valor) }
+      : { opcion: ops[0].label, valor: ops[0].valor };
+  }
+  const b = estado.modo === 'cambio' ? estado.base : null;
+  return {
+    proyecto: b ? b.proyecto : carpeta(estado.nombre),
+    version: b ? b.version + 1 : 1,
+    nombre: b ? b.nombre : estado.nombre.trim(),
+    tematica: b ? b.tematica : estado.tematica,
+    equipo: b ? b.equipo : estado.equipo,
+    agentes: Object.fromEntries(estado.equipo.map(n => [n, agente(n).version])),
+    respuestas,
+    aprobado: new Date().toISOString(),
+  };
+}
+
+function pantallaResumen() {
+  const c = contrato();
+  const cambio = estado.modo === 'cambio';
+  const lista = cambio ? cambios(c) : [];
+  const preguntas = preguntasDelEquipo().grupos.flatMap(g => g.preguntas);
+  const error = el('div', { class: 'error' });
+  const aprobar = el('button', { class: 'principal', textContent: 'Aprobar', onclick: enviar, disabled: cambio && !lista.length });
+
+  async function enviar() {
+    aprobar.disabled = true;
+    error.textContent = '';
+    try {
+      const r = await fetch('/guardar?nombre=contrato', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(c, null, 2),
+      });
+      if (!r.ok) throw new Error((await r.text()).trim() || `HTTP ${r.status}`);
+      pantallaHecho(c);
+    } catch (e) {
+      error.textContent = `No se pudo guardar: ${e.message}`;
+      aprobar.disabled = false;
+    }
+  }
+
+  const contenido = cambio
+    ? [
+        el('table', {},
+          fila('Proyecto', `proyectos/${c.proyecto}/`),
+          fila('Versión', `v${c.version - 1} → v${c.version}`),
+        ),
+        el('h2', { textContent: 'Qué cambia' }),
+        lista.length
+          ? el('table', {}, lista.map(x => fila(x.etiqueta, `${texto(x.antes) || '—'}  →  ${texto(x.ahora) || '—'}`)))
+          : el('div', { class: 'nota', textContent: 'No has cambiado ninguna respuesta: no se crea una versión nueva.' }),
+        lista.length ? el('div', { class: 'nota', textContent: 'Todo lo demás queda exactamente igual.' }) : null,
+      ]
+    : [
+        el('table', {},
+          fila('Nombre', c.nombre),
+          fila('Carpeta', `proyectos/${c.proyecto}/`),
+          fila('Temática', c.tematica),
+          fila('Equipo', c.equipo.map(n => `${n} v${c.agentes[n]}`).join(', ')),
+          preguntas.map(p => fila(p.etiqueta, texto(c.respuestas[p.id].opcion))),
+        ),
+      ];
+
+  pintar(
+    el('h1', { textContent: 'Resumen' }),
+    el('div', { class: 'paso', textContent: 'Paso 3 de 3 · Revisa y aprueba' }),
+    contenido,
+    error,
+  );
+  botones(el('button', { class: 'secundario', textContent: 'Volver al test', onclick: () => { pantallaTest(); arriba(); } }), aprobar);
+}
+
+function pantallaHecho(c) {
+  pintar(
+    el('h1', { textContent: 'Contrato aprobado ✓' }),
+    el('p', { textContent: `Se guardará en proyectos/${c.proyecto}/contrato.v${c.version}.json.` }),
+    el('p', { class: 'nota', textContent: 'Ya puedes volver al chat. Esta web se apagará sola.' }),
+  );
+  botones();
+}
+
+// ---------- arranque ----------
+
+const cargar = f => fetch(f, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`); return r.json(); });
+Promise.all([cargar('catalogo.json'), cargar('proyectos.json')])
+  .then(([c, p]) => { estado.catalogo = c; estado.proyectos = p.proyectos; pantallaDatos(); })
+  .catch(e => { pintar(el('p', { class: 'error', textContent: `No se pudo cargar la web: ${e.message}` })); });
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{
+  "proyecto": "web-cafeteria",
+  "version": 1,
+  "nombre": "web cafeteria",
+  "tematica": "Londres otoñal",
+  "equipo": [
+    "css",
+    "html"
+  ],
+  "agentes": {
+    "css": 1,
+    "html": 1
+  },
+  "respuestas": {
+    "css.colores": {
+      "opcion": "Cálido",
+      "valor": {
+        "fondo": "#F5EFE6",
+        "texto": "#3B2F2F",
+        "acento": "#C26A3D"
+      }
+    },
+    "css.tipografia": {
+      "opcion": "Clásica",
+      "valor": {
+        "titulos": "Georgia, serif",
+        "texto": "Georgia, serif"
+      }
+    },
+    "html.secciones": {
+      "opcion": [
+        "Portada",
+        "Carta",
+        "Horario y ubicación",
+        "Contacto"
+      ],
+      "valor": [
+        "portada",
+        "carta",
+        "horario",
+        "contacto"
+      ]
+    },
+    "html.textos": {
+      "opcion": "Textos de ejemplo",
+      "valor": "ejemplo"
+    },
+    "html.idioma": {
+      "opcion": "Español",
+      "valor": "es"
+    }
+  },
+  "aprobado": "2026-11-29T11:13:06.540Z"
+}

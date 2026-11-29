@@ -1,0 +1,7 @@
+fecha,hora,agente,intento,resultado,detalle
+2026-11-29,12:18:55,-,-,CONTRATO,"v1 aprobado"
+2026-11-29,12:19:01,html,1,ENCARGO,"Encargo entregado"
+2026-11-29,12:19:44,html,1,OK,"OK"
+2026-11-29,12:19:48,css,1,ENCARGO,"Encargo entregado"
+2026-11-29,12:20:44,css,1,OK,"OK"
+2026-11-29,12:20:44,-,-,LISTO,"Todos los agentes han terminado y pasan su verificador"

@@ -1,0 +1,294 @@
+/* The Amber Leaf — Londres otoñal. Paleta cálida, tipografía clásica. */
+
+:root {
+  --fondo: #F5EFE6;
+  --texto: #3B2F2F;
+  --acento: #C26A3D;
+  --acento-oscuro: #9E5230;
+  --crema-oscura: #EADFCF;
+  --borde: #D9C8B2;
+  --fuente-titulos: Georgia, serif;
+  --fuente-texto: Georgia, serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.pagina {
+  margin: 0;
+  background-color: #F5EFE6;
+  color: #3B2F2F;
+  font-family: Georgia, serif;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Cabecera */
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 1rem 1.25rem;
+  background-color: #3B2F2F;
+  color: var(--fondo);
+  border-bottom: 4px solid #C26A3D;
+}
+
+.cabecera__marca {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: 1.35rem;
+  font-style: italic;
+  letter-spacing: 0.03em;
+}
+
+.cabecera__nav {
+  display: block;
+}
+
+.cabecera__lista {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cabecera__elemento {
+  margin: 0;
+}
+
+.cabecera__enlace {
+  color: var(--fondo);
+  text-decoration: none;
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.cabecera__enlace:hover,
+.cabecera__enlace:focus-visible {
+  color: #E9A27A;
+  border-bottom-color: var(--acento);
+}
+
+/* Contenido */
+
+.contenido {
+  display: block;
+}
+
+/* Portada */
+
+.portada {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.portada__imagen {
+  min-height: 240px;
+  background:
+    radial-gradient(circle at 78% 30%, rgba(255, 214, 150, 0.85) 0 18px, rgba(255, 214, 150, 0) 60px),
+    radial-gradient(ellipse at 15% 85%, rgba(194, 106, 61, 0.9) 0 40px, rgba(194, 106, 61, 0) 140px),
+    radial-gradient(ellipse at 60% 95%, rgba(158, 82, 48, 0.85) 0 30px, rgba(158, 82, 48, 0) 120px),
+    radial-gradient(ellipse at 90% 80%, rgba(201, 140, 60, 0.8) 0 25px, rgba(201, 140, 60, 0) 110px),
+    linear-gradient(180deg, #6B5A57 0%, #4A3B39 55%, #3B2F2F 100%);
+}
+
+.portada__texto {
+  padding: 2rem 1.25rem 2.5rem;
+}
+
+.portada__antetitulo {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--acento-oscuro);
+}
+
+.portada__titulo {
+  margin: 0 0 1rem;
+  font-family: Georgia, serif;
+  font-size: 2.4rem;
+  line-height: 1.1;
+  color: #3B2F2F;
+}
+
+.portada__eslogan {
+  margin: 0 0 1rem;
+  font-size: 1.2rem;
+  font-style: italic;
+  color: var(--acento-oscuro);
+}
+
+.portada__descripcion {
+  margin: 0 0 1.75rem;
+  max-width: 38rem;
+}
+
+.portada__boton {
+  display: inline-block;
+  padding: 0.8rem 1.6rem;
+  background-color: #C26A3D;
+  color: #F5EFE6;
+  font-family: var(--fuente-titulos);
+  text-decoration: none;
+  border-radius: 4px;
+  box-shadow: 0 3px 0 var(--acento-oscuro);
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.portada__boton:hover,
+.portada__boton:focus-visible {
+  background-color: var(--acento-oscuro);
+}
+
+.portada__boton:active {
+  transform: translateY(2px);
+}
+
+/* Contacto */
+
+.contacto {
+  padding: 2.5rem 1.25rem 3rem;
+  background-color: var(--crema-oscura);
+  border-top: 1px solid var(--borde);
+}
+
+.contacto__titulo {
+  margin: 0 0 0.75rem;
+  font-family: Georgia, serif;
+  font-size: 1.9rem;
+  color: #3B2F2F;
+}
+
+.contacto__titulo::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 3px;
+  margin-top: 0.5rem;
+  background-color: var(--acento);
+}
+
+.contacto__intro {
+  margin: 0 0 1.75rem;
+  max-width: 40rem;
+}
+
+.contacto__tarjetas {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.contacto__tarjeta {
+  padding: 1.25rem;
+  background-color: var(--fondo);
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--acento);
+  border-radius: 4px;
+}
+
+.contacto__subtitulo {
+  margin: 0 0 0.5rem;
+  font-family: var(--fuente-titulos);
+  font-size: 1.15rem;
+  color: var(--acento-oscuro);
+}
+
+.contacto__dato {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.contacto__enlace {
+  color: #3B2F2F;
+  text-decoration-color: var(--acento);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.contacto__enlace:hover,
+.contacto__enlace:focus-visible {
+  color: var(--acento);
+}
+
+.contacto__redes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contacto__red {
+  margin: 0 0 0.35rem;
+}
+
+/* Pie */
+
+.pie {
+  padding: 1.5rem 1.25rem;
+  background-color: #3B2F2F;
+  color: var(--fondo);
+  text-align: center;
+  border-top: 4px solid var(--acento);
+}
+
+.pie__texto {
+  margin: 0;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+/* Escritorio */
+
+@media (min-width: 768px) {
+  .cabecera {
+    padding: 1.25rem 3rem;
+  }
+
+  .portada {
+    grid-template-columns: 1fr 1fr;
+    min-height: 70vh;
+  }
+
+  .portada__imagen {
+    min-height: 100%;
+  }
+
+  .portada__texto {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 3rem;
+  }
+
+  .portada__titulo {
+    font-size: 3.4rem;
+  }
+
+  .contacto {
+    padding: 4rem 3rem;
+  }
+
+  .contacto__tarjetas {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .contacto {
+    padding-left: calc((100% - 1100px) / 2);
+    padding-right: calc((100% - 1100px) / 2);
+  }
+}
